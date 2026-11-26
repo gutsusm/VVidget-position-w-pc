@@ -1,0 +1,1239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Position Size Calculator</title>
+<style>
+:root{
+  --bg:#F4F4F4;
+  --p:#FFFFFF;
+  --p2:#EBEBEB;
+  --line:#D8D8D8;
+  --muted:#858585;
+  --txt:#222222;
+  --green:#398B65;
+  --red:#C94F4F;
+  --gold:#B58B38;
+  color-scheme:light;
+  background:#F4F4F4!important;
+}
+
+*{box-sizing:border-box}
+
+html,
+body{
+  margin:0!important;
+  padding:0!important;
+  width:100%;
+  height:100%;
+  min-height:0;
+  overflow:hidden!important;
+  background:#F4F4F4!important;
+  background-color:#F4F4F4!important;
+  color-scheme:light!important;
+}
+
+html{
+  color-scheme:light!important;
+}
+
+body{
+  color:var(--txt);
+  font:11px Arial,sans-serif;
+  color-scheme:light;
+  background:#F4F4F4!important;
+  background-color:#F4F4F4!important;
+}
+
+.app{
+  position:relative;
+  width:560px;
+  max-width:none;
+  margin:0 auto;
+  padding:10px;
+  background:var(--bg);
+  border:1px solid #DEDEDE;
+  border-radius:12px;
+  box-shadow:0 8px 24px #00000012;
+  transform-origin:top center;
+}
+
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:8px;
+}
+
+.brand{
+  font-size:10px;
+  font-weight:bold;
+  letter-spacing:1.35px;
+}
+
+.topright{
+  display:flex;
+  gap:7px;
+  align-items:center;
+}
+
+.status,
+.live{
+  font-size:8px;
+  color:var(--muted);
+}
+
+.status{display:none}
+
+button,
+input{font:inherit}
+
+.workspace{
+  display:grid;
+  grid-template-columns:minmax(0,1.9fr) minmax(0,.95fr);
+  gap:8px;
+  align-items:stretch;
+}
+
+.inputs-panel{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:8px;
+  position:relative;
+  isolation:isolate;
+}
+
+.inputs-watermark{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:2;
+  color:#222222;
+  opacity:.035;
+  font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;
+  font-size:52px;
+  line-height:1;
+  font-weight:900;
+  letter-spacing:7px;
+  transform:scaleY(2.4);
+  text-align:center;
+  white-space:nowrap;
+  pointer-events:none;
+  user-select:none;
+}
+
+.inputs-panel > .row{
+  position:relative;
+  z-index:1;
+}
+
+.row{
+  display:grid;
+  gap:6px;
+  align-items:end;
+}
+
+.mainrow{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  column-gap:8px;
+  row-gap:7px;
+}
+
+.prices{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:5px;
+}
+
+.field{
+  min-width:0;
+}
+
+.assetfield,
+.balancefield{
+  width:100%;
+  min-width:0;
+}
+
+.riskfield{
+  grid-column:1/-1;
+}
+
+.label{
+  display:flex;
+  justify-content:space-between;
+  gap:4px;
+  margin:0 0 3px;
+  color:var(--muted);
+  font-size:7px;
+  font-weight:bold;
+  letter-spacing:.55px;
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+
+.control,
+.selectbtn{
+  width:100%;
+  height:27px;
+  min-width:0;
+  border:1px solid var(--line);
+  border-radius:5px;
+  background:#FFFFFF;
+  color:var(--txt);
+  padding:0 5px;
+  outline:none;
+  font-size:10px;
+}
+
+.control:focus,
+.selectbtn:focus{
+  border-color:#888888;
+}
+
+.currency-wrap{
+  position:relative;
+  width:100%;
+}
+
+.currency-wrap .control{
+  padding-right:19px;
+}
+
+.currency-symbol{
+  position:absolute;
+  right:7px;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--muted);
+  font-size:10px;
+  line-height:1;
+  pointer-events:none;
+}
+
+.selectwrap{
+  position:relative;
+}
+
+.selectbtn{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  text-align:left;
+  cursor:pointer;
+  gap:3px;
+}
+
+.chosen{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.drop{
+  display:none;
+  position:absolute;
+  z-index:50;
+  top:30px;
+  left:0;
+  width:min(300px,88vw);
+  max-height:300px;
+  overflow:auto;
+  padding:7px;
+  background:#FFFFFF;
+  border:1px solid #D8D8D8;
+  border-radius:8px;
+  box-shadow:0 12px 30px #00000020;
+}
+
+.drop.open{display:block}
+
+.inputs-panel:has(.drop.open) > .row.mainrow{z-index:3}
+.mainrow .field:has(.drop.open){position:relative;z-index:4}
+
+.search{
+  width:100%;
+  height:30px;
+  margin-bottom:6px;
+  background:#F7F7F7;
+  color:#222222;
+  border:1px solid #D8D8D8;
+  border-radius:6px;
+  padding:0 8px;
+}
+
+.group{
+  padding:7px 5px 4px;
+  color:#858585;
+  font-size:8px;
+  font-weight:bold;
+  letter-spacing:1px;
+}
+
+.item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:7px;
+  width:100%;
+  padding:6px;
+  border:0;
+  border-radius:5px;
+  background:transparent;
+  color:#222222;
+  text-align:left;
+  cursor:pointer;
+}
+
+.item:hover,
+.item.sel{
+  background:#EBEBEB;
+}
+
+.star{
+  border:0;
+  background:none;
+  color:#AAAAAA;
+  font-size:15px;
+  cursor:pointer;
+}
+
+.star.on{color:#B58B38}
+
+.risks{
+  display:flex;
+  gap:3px;
+}
+
+.risk{
+  flex:1;
+  min-width:0;
+  height:27px;
+  padding:0 2px;
+  border:1px solid #D8D8D8;
+  border-radius:5px;
+  background:#FFFFFF;
+  color:#555555;
+  cursor:pointer;
+  font-size:9px;
+}
+
+.risk.active{
+  background:#222222;
+  color:#FFFFFF;
+  border-color:#222222;
+  font-weight:bold;
+}
+
+.custom{
+  width:42px;
+  flex:0 0 42px;
+  text-align:center;
+  padding:0 2px;
+}
+
+.refresh{
+  border:0;
+  background:none;
+  color:#555555;
+  cursor:pointer;
+  padding:0 1px;
+}
+
+.result{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:7px;
+  margin:0;
+  padding:8px;
+  border:1px solid #DEDEDE;
+  border-radius:9px;
+  background:#EBEBEB;
+}
+
+.lotlabel{
+  font-size:8px;
+  color:var(--muted);
+  font-weight:bold;
+  letter-spacing:1.1px;
+}
+
+.lot{
+  font-size:23px;
+  font-weight:bold;
+  margin-top:3px;
+  white-space:nowrap;
+  color:#222222;
+}
+
+.lot small{
+  font-size:9px;
+  color:var(--muted);
+}
+
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:5px 5px;
+}
+
+.metric{min-width:0}
+
+.metric span{
+  display:block;
+  color:var(--muted);
+  font-size:7px;
+  line-height:1.15;
+  min-height:0;
+  margin-bottom:0;
+}
+
+.metric strong{
+  font-size:9px;
+  color:#222222;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+
+.copy{
+  align-self:flex-start;
+  height:27px;
+  padding:0 9px;
+  border:1px solid #222222;
+  border-radius:5px;
+  background:#222222;
+  color:#FFFFFF;
+  font-weight:bold;
+  font-size:9px;
+  cursor:pointer;
+}
+
+.msg,
+.foot{display:none}
+
+/* Settings overlay */
+
+.settings{
+  display:none;
+  position:absolute;
+  top:42px;
+  left:10px;
+  right:10px;
+  z-index:50;
+  margin:0;
+  padding:12px;
+  border:1px solid #D8D8D8;
+  border-radius:9px;
+  background:#FFFFFF;
+  box-shadow:0 14px 34px #00000020;
+  max-height:calc(100vh - 52px);
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#BBBBBB #F5F5F5;
+}
+
+.settings.open{display:block}
+
+.settings-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:10px;
+}
+
+.settings-head .label{margin:0!important}
+
+.settings-close{
+  flex:0 0 auto;
+  width:22px;
+  height:22px;
+  padding:0;
+  border:1px solid #D8D8D8;
+  border-radius:5px;
+  background:#F0F0F0;
+  color:#222222;
+  font-size:14px;
+  line-height:1;
+  cursor:pointer;
+}
+
+.settingsgrid{
+  display:grid;
+  grid-template-columns:1.4fr 1fr 1fr 1fr;
+  gap:7px;
+}
+
+.settings .label{
+  font-size:6px;
+  letter-spacing:.15px;
+  white-space:normal;
+  line-height:1.2;
+  min-height:15px;
+  align-items:flex-end;
+}
+
+.settings .control{
+  background:#F7F7F7;
+  color:#222222;
+}
+
+.note{
+  margin-top:7px;
+  color:var(--muted);
+  font-size:9px;
+  line-height:1.45;
+}
+
+.actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:6px;
+  margin-top:8px;
+}
+
+.secondary,
+.gear{
+  border:1px solid #D8D8D8;
+  border-radius:5px;
+  background:#FFFFFF;
+  color:#222222;
+  padding:5px 8px;
+  cursor:pointer;
+}
+
+.gear{
+  padding:3px 6px;
+  font-size:11px;
+}
+
+.secondary:hover,
+.gear:hover,
+.settings-close:hover{
+  background:#EAEAEA;
+}
+
+::placeholder{
+  color:#AAAAAA;
+  opacity:1;
+}
+
+.settings-close:focus,
+.secondary:focus,
+.gear:focus,
+.copy:focus{
+  outline:none;
+  border-color:#888888;
+}
+
+@media(max-width:560px){
+  html,body{overflow:hidden!important}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="top">
+ <div class="brand">POSITION SIZE CALCULATOR</div>
+ <div class="topright">
+  <span class="status" id="apiStatus">PRICE FEED NOT CONNECTED</span>
+  <button class="gear" id="gear">⚙</button>
+ </div>
+</div>
+
+<div class="workspace">
+<div class="inputs-panel">
+
+<div class="row mainrow">
+
+ <div class="field">
+  <div class="label">PROP FIRM</div>
+  <div class="selectwrap" id="firmwrap">
+   <button class="selectbtn" id="firmbtn">
+    <span class="chosen" id="firmname">Select prop firm</span>
+    <span>▾</span>
+   </button>
+   <div class="drop" id="firmdrop">
+    <input class="search" id="firmsearch" placeholder="Search prop firm...">
+    <div id="firmitems"></div>
+   </div>
+  </div>
+ </div>
+
+ <div class="field assetfield">
+  <div class="label">TRADING ASSET</div>
+  <div class="selectwrap" id="assetwrap">
+   <button class="selectbtn" id="assetbtn">
+    <span class="chosen" id="assetname">EURUSD</span>
+    <span>▾</span>
+   </button>
+   <div class="drop" id="assetdrop">
+    <input class="search" id="assetsearch" placeholder="Search instrument...">
+    <div id="assetitems"></div>
+   </div>
+  </div>
+ </div>
+
+ <div class="field balancefield">
+  <div class="label">ACCOUNT BALANCE</div>
+  <div class="currency-wrap">
+   <input class="control" id="balance" type="number" value="10000" min="0">
+   <span class="currency-symbol">$</span>
+  </div>
+ </div>
+
+ <div class="field riskfield">
+  <div class="label">RISK PER TRADE</div>
+  <div class="risks">
+   <button class="risk" data-risk="0.5">0.5%</button>
+   <button class="risk active" data-risk="1">1%</button>
+   <button class="risk" data-risk="2">2%</button>
+   <button class="risk" data-risk="3">3%</button>
+   <input class="control custom" id="customrisk" type="number" min=".01" step=".01" placeholder="Custom">
+  </div>
+ </div>
+
+</div>
+
+<div class="row prices">
+
+ <div class="field">
+  <div class="label">
+   <span>ENTRY PRICE</span>
+   <span>
+    <span class="live" id="pricestate">MANUAL</span>
+    <button class="refresh" id="refresh" title="Refresh quote">↻</button>
+   </span>
+  </div>
+  <input class="control" id="entry" type="number" step="any" placeholder="Entry price">
+ </div>
+
+ <div class="field">
+  <div class="label">STOP LOSS</div>
+  <input class="control" id="sl" type="number" step="any" placeholder="Stop loss">
+ </div>
+
+ <div class="field">
+  <div class="label">TAKE PROFIT</div>
+  <input class="control" id="tp" type="number" step="any" placeholder="Take profit">
+ </div>
+
+</div>
+
+<div class="inputs-watermark" aria-hidden="true">AGNOSTIC</div>
+</div>
+
+<div class="result">
+
+ <div>
+  <div class="lotlabel">POSITION SIZE</div>
+  <div class="lot" id="lot">— <small>LOT</small></div>
+ </div>
+
+ <div class="metrics">
+
+  <div class="metric">
+   <span>Risk Amount</span>
+   <strong id="riskamount">—</strong>
+  </div>
+
+  <div class="metric">
+   <span>Estimated Commission</span>
+   <strong id="fee">Not set</strong>
+  </div>
+
+  <div class="metric">
+   <span>Total Estimated Risk</span>
+   <strong id="totalrisk">—</strong>
+  </div>
+
+  <div class="metric">
+   <span>SL Distance</span>
+   <strong id="distance">—</strong>
+  </div>
+
+  <div class="metric">
+   <span>Risk / Reward</span>
+   <strong id="rr">—</strong>
+  </div>
+
+  <div class="metric">
+   <span>Potential Profit</span>
+   <strong id="profit">—</strong>
+  </div>
+
+ </div>
+
+ <button class="copy" id="copy">COPY LOT</button>
+
+</div>
+</div>
+
+<div class="msg" id="msg" aria-hidden="true"></div>
+
+<div class="settings" id="settings">
+ <div class="settings-head">
+  <div class="label">DATA & CALCULATION SETTINGS</div>
+  <button class="settings-close" id="settingsClose" type="button" aria-label="Close settings">×</button>
+ </div>
+
+ <div class="settingsgrid">
+
+  <div class="field">
+   <div class="label">TWELVE DATA API KEY</div>
+   <input class="control" id="apikey" type="password" placeholder="Paste API key">
+  </div>
+
+  <div class="field">
+   <div class="label">COMMISSION · USD / LOT ROUND TURN</div>
+   <input class="control" id="commission" type="number" min="0" step=".01" placeholder="Not configured">
+  </div>
+
+  <div class="field">
+   <div class="label">CONTRACT SIZE</div>
+   <input class="control" id="contract" type="number" min="0" step="any" placeholder="Built-in / custom">
+  </div>
+
+  <div class="field">
+   <div class="label">VOLUME STEP</div>
+   <input class="control" id="step" type="number" min=".000001" step="any" value=".01">
+  </div>
+
+ </div>
+
+ <div class="note">
+  Your API key is stored in this browser's local storage. Do not share an HTML copy with the key entered. Twelve Data coverage depends on your plan. Index symbols are not currently mapped to Twelve Data quotes and must be entered manually. Built-in contract sizes are generic assumptions, not verified FundingPips/broker specifications. Confirm contract size, volume step and commission in your MT5 symbol specification. Values entered here override built-in assumptions.
+ </div>
+
+ <div class="actions">
+  <button class="secondary" id="clear">Clear API key</button>
+  <button class="secondary" id="save">Save settings</button>
+ </div>
+</div>
+
+</div>
+
+<script>
+const $=id=>document.getElementById(id),KEY="psc_v4";
+
+const firms=[
+"FundingPips","FTMO","FundedNext","The5ers",
+"Alpha Capital","FXIFY","Blue Guardian",
+"E8 Markets","Maven Trading"
+];
+
+const A=[
+["EURUSD","Forex Majors","EUR/USD","fx",100000],
+["GBPUSD","Forex Majors","GBP/USD","fx",100000],
+["USDJPY","Forex Majors","USD/JPY","fx",100000],
+["AUDUSD","Forex Majors","AUD/USD","fx",100000],
+["NZDUSD","Forex Majors","NZD/USD","fx",100000],
+["USDCAD","Forex Majors","USD/CAD","fx",100000],
+["USDCHF","Forex Majors","USD/CHF","fx",100000],
+
+["EURGBP","Forex Crosses","EUR/GBP","fx",100000],
+["EURJPY","Forex Crosses","EUR/JPY","fx",100000],
+["GBPJPY","Forex Crosses","GBP/JPY","fx",100000],
+["AUDJPY","Forex Crosses","AUD/JPY","fx",100000],
+["EURCHF","Forex Crosses","EUR/CHF","fx",100000],
+["GBPCAD","Forex Crosses","GBP/CAD","fx",100000],
+["EURAUD","Forex Crosses","EUR/AUD","fx",100000],
+
+["XAUUSD","Metals","XAU/USD","metal",100],
+["XAGUSD","Metals","XAG/USD","metal",5000],
+["XPTUSD","Metals","XPT/USD","metal",null],
+["XPDUSD","Metals","XPD/USD","metal",null],
+
+["US30","Indices","","manual",null],
+["NAS100","Indices","","manual",null],
+["SPX500","Indices","","manual",null],
+["GER40","Indices","","manual",null],
+["UK100","Indices","","manual",null],
+["JP225","Indices","","manual",null],
+
+["BTCUSD","Crypto","BTC/USD","crypto",1],
+["ETHUSD","Crypto","ETH/USD","crypto",1],
+["LTCUSD","Crypto","LTC/USD","crypto",1],
+["XRPUSD","Crypto","XRP/USD","crypto",1],
+
+["USOIL","Energies","WTI/USD","energy",null],
+["UKOIL","Energies","BRENT/USD","energy",null]
+];
+
+let S={};
+try{
+  S=JSON.parse(localStorage.getItem(KEY)||"{}");
+}catch(e){}
+
+let firm=S.firm||"",
+asset=S.asset||"EURUSD",
+risk=Number(S.risk||1),
+ff=S.ff||[],
+af=S.af||[],
+manual=false,
+lastQuote=null;
+
+const groups=[
+"Forex Majors","Forex Crosses","Metals",
+"Indices","Energies","Crypto"
+];
+
+function persist(){
+ localStorage.setItem(KEY,JSON.stringify({
+  firm,asset,risk,ff,af,
+  balance:$("balance").value,
+  apikey:$("apikey").value,
+  commission:$("commission").value,
+  contract:$("contract").value,
+  step:$("step").value
+ }));
+}
+
+function renderF(){
+ let q=$("firmsearch").value.toLowerCase(),
+ list=firms.filter(x=>x.toLowerCase().includes(q))
+ .sort((a,b)=>Number(ff.includes(b))-Number(ff.includes(a)));
+
+ $("firmitems").innerHTML=list.map(x=>`
+ <div class="item" data-f="${x}">
+  <span>${x}</span>
+  <button class="star ${ff.includes(x)?"on":""}" data-fstar="${x}">★</button>
+ </div>`).join("")||'<div class="group">No matches</div>';
+}
+
+function renderA(){
+ let q=$("assetsearch").value.toLowerCase(),
+ list=A.filter(x=>(x[0]+x[1]+x[2]).toLowerCase().includes(q))
+ .sort((a,b)=>Number(af.includes(b[0]))-Number(af.includes(a[0]))),
+ out="";
+
+ groups.forEach(g=>{
+  let z=list.filter(x=>x[1]===g);
+  if(z.length){
+   out+=`<div class="group">${g}</div>`+
+   z.map(x=>`
+   <div class="item ${x[0]===asset?"sel":""}" data-a="${x[0]}">
+    <span>${x[0]}</span>
+    <button class="star ${af.includes(x[0])?"on":""}" data-astar="${x[0]}">★</button>
+   </div>`).join("");
+  }
+ });
+
+ $("assetitems").innerHTML=out||'<div class="group">No matches</div>';
+}
+
+function toggle(id,search){
+ $(id).classList.toggle("open");
+ if($(id).classList.contains("open")){
+  $(search).value="";
+  $(search).focus();
+ }
+}
+
+$("firmbtn").onclick=()=>{
+ $("assetdrop").classList.remove("open");
+ toggle("firmdrop","firmsearch");
+};
+
+$("assetbtn").onclick=()=>{
+ $("firmdrop").classList.remove("open");
+ toggle("assetdrop","assetsearch");
+};
+
+document.addEventListener("click",e=>{
+ if(!$("firmwrap").contains(e.target))
+  $("firmdrop").classList.remove("open");
+
+ if(!$("assetwrap").contains(e.target))
+  $("assetdrop").classList.remove("open");
+});
+
+$("firmsearch").oninput=renderF;
+$("assetsearch").oninput=renderA;
+
+$("firmitems").onclick=e=>{
+ let st=e.target.closest("[data-fstar]");
+
+ if(st){
+  let n=st.dataset.fstar;
+  ff=ff.includes(n)?ff.filter(x=>x!==n):[...ff,n];
+  renderF();
+  persist();
+  return;
+ }
+
+ let it=e.target.closest("[data-f]");
+
+ if(it){
+  firm=it.dataset.f;
+  $("firmname").textContent=firm;
+  $("firmdrop").classList.remove("open");
+  $("commission").value="";
+  persist();
+  calc();
+ }
+};
+
+$("assetitems").onclick=e=>{
+ let st=e.target.closest("[data-astar]");
+
+ if(st){
+  let n=st.dataset.astar;
+  af=af.includes(n)?af.filter(x=>x!==n):[...af,n];
+  renderA();
+  persist();
+  return;
+ }
+
+ let it=e.target.closest("[data-a]");
+
+ if(it){
+  asset=it.dataset.a;
+  $("assetname").textContent=asset;
+  $("assetdrop").classList.remove("open");
+  manual=false;
+  lastQuote=null;
+  $("entry").value="";
+  quote();
+  calc();
+  persist();
+ }
+};
+
+function setRisk(v,custom=false){
+ risk=Number(v)||0;
+
+ document.querySelectorAll("[data-risk]").forEach(b=>
+  b.classList.toggle("active",!custom&&Number(b.dataset.risk)===risk)
+ );
+
+ if(!custom)$("customrisk").value="";
+
+ persist();
+ calc();
+}
+
+document.querySelectorAll("[data-risk]").forEach(b=>
+ b.onclick=()=>setRisk(b.dataset.risk)
+);
+
+$("customrisk").oninput=()=>{
+ document.querySelectorAll("[data-risk]").forEach(b=>
+  b.classList.remove("active")
+ );
+
+ risk=Number($("customrisk").value);
+ persist();
+ calc();
+};
+
+function spec(){
+ return A.find(x=>x[0]===asset)||A[0];
+}
+
+async function price(sym){
+ let k=$("apikey").value.trim();
+
+ if(!k)throw Error("Add your Twelve Data API key in Settings.");
+
+ let r=await fetch(
+  "https://api.twelvedata.com/price?symbol="+
+  encodeURIComponent(sym)+
+  "&apikey="+encodeURIComponent(k)
+ );
+
+ if(!r.ok)throw Error("API HTTP "+r.status);
+
+ let j=await r.json();
+
+ if(j.status==="error"||j.code||!j.price)
+  throw Error(j.message||j.msg||"Quote unavailable for "+sym);
+
+ let n=Number(j.price);
+
+ if(!(n>0))throw Error("Invalid quote received.");
+
+ return n;
+}
+
+async function quote(){
+ let a=spec();
+
+ if(!a[2]){
+  $("pricestate").textContent="MANUAL ONLY";
+  $("apiStatus").textContent="PARTIAL COVERAGE";
+  return;
+ }
+
+ $("pricestate").textContent="LOADING";
+
+ try{
+  let p=await price(a[2]);
+
+  lastQuote=p;
+
+  if(!manual)$("entry").value=p;
+
+  $("pricestate").textContent=manual?"LIVE · MANUAL ENTRY":"LIVE";
+  $("apiStatus").textContent="PRICE FEED CONNECTED";
+
+  $("msg").textContent="Indicative quote loaded. Check the price against MT5 before trading.";
+
+  calc();
+
+ }catch(e){
+  $("pricestate").textContent="UNAVAILABLE";
+  $("apiStatus").textContent="FEED ISSUE";
+  message(e.message,true);
+ }
+}
+
+function message(t,err=false){
+ $("msg").textContent=t;
+ $("msg").className="msg"+(err?" err":"");
+}
+
+$("refresh").onclick=quote;
+
+$("entry").oninput=()=>{
+ manual=true;
+ $("pricestate").textContent="MANUAL";
+ calc();
+};
+
+function money(n){
+ return "$"+n.toLocaleString("en-US",{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+ });
+}
+
+async function convert(cur){
+ if(cur==="USD")return 1;
+
+ try{
+  return await price(cur+"/USD");
+ }catch(e){
+  try{
+   return 1/(await price("USD/"+cur));
+  }catch(e2){
+   throw Error("Cannot retrieve "+cur+"/USD conversion; calculation stopped to avoid a wrong lot size.");
+  }
+ }
+}
+
+let calcId=0;
+
+async function calc(){
+
+ let id=++calcId,
+ a=spec(),
+ bal=Number($("balance").value),
+ en=Number($("entry").value),
+ sl=Number($("sl").value),
+ tp=Number($("tp").value),
+ riskAmt=bal*risk/100,
+ step=Number($("step").value)||.01;
+
+ $("lot").innerHTML='— <small>LOT</small>';
+
+ ["totalrisk","distance","rr","profit"].forEach(x=>
+  $(x).textContent="—"
+ );
+
+ $("riskamount").textContent=
+  bal>0&&risk>0?money(riskAmt):"—";
+
+ $("fee").textContent=
+  $("commission").value===""?"Not set":"—";
+
+ if(!(bal>0&&risk>0&&en>0&&sl>0)){
+  message("Enter a valid Entry Price and Stop Loss to calculate.");
+  return;
+ }
+
+ if(en===sl){
+  message("Entry and Stop Loss must be different.",true);
+  return;
+ }
+
+ let contract=$("contract").value!==""?
+  Number($("contract").value):a[4],
+ dist=Math.abs(en-sl),
+ conversion=1;
+
+ if(!(contract>0)){
+  message("No verified contract size is available for this symbol. Enter the contract size in Settings from your MT5 symbol specification.",true);
+  return;
+ }
+
+ if(a[3]==="fx"){
+  try{
+   conversion=await convert(a[2].split("/")[1]);
+  }catch(e){
+   message(e.message,true);
+   return;
+  }
+ }
+
+ if(id!==calcId)return;
+
+ if(!["fx","metal","crypto"].includes(a[3])){
+  message("This asset needs confirmed broker-specific contract/tick-value settings. A generic lot calculation would be unreliable.",true);
+  return;
+ }
+
+ let riskLot=dist*contract*conversion,
+ comm=$("commission").value===""?null:Number($("commission").value),
+ lot=Math.floor((riskAmt/(riskLot+(comm||0)))/step+1e-9)*step,
+ dig=Math.min(8,Math.max(0,(String(step).split(".")[1]||"").length)),
+ fee=comm===null?null:lot*comm,
+ total=lot*riskLot+(fee||0);
+
+ $("lot").innerHTML=lot.toFixed(dig)+' <small>LOT</small>';
+ $("fee").textContent=fee===null?"Not set":money(fee);
+ $("totalrisk").textContent=money(total)+(fee===null?"*":"");
+
+ $("distance").textContent=
+  dist.toFixed(a[3]==="fx"?(a[0].includes("JPY")?3:5):2)+" price";
+
+ $("rr").textContent=
+  tp>0?"1:"+(Math.abs(tp-en)/dist).toFixed(2):"—";
+
+ $("profit").textContent=
+  tp>0?money(Math.abs(tp-en)*contract*conversion*lot-(fee||0)):"—";
+
+ if(lot<=0)
+  message("Calculated volume is below the selected volume step.",true);
+
+ else if(fee===null)
+  message("Commission is not configured. Total risk excludes commission. Add your confirmed round-turn commission in Settings.",true);
+
+ else if(a[3]!=="fx"||a[0]==="XAUUSD"||a[0]==="XAGUSD")
+  message("Estimate uses a generic contract-size assumption. Confirm it and the volume step in your prop firm's MT5 symbol specification.",true);
+
+ else
+  message("Calculation complete. Confirm contract size, volume step and spread in MT5 before placing the trade.");
+}
+
+["balance","sl","tp","commission","contract","step"].forEach(id=>
+ $(id).addEventListener("input",()=>{
+  persist();
+  calc();
+ })
+);
+
+const closeSettings=()=>$("settings").classList.remove("open");
+
+$("gear").onclick=()=>{
+ $("settings").classList.toggle("open");
+};
+
+$("settingsClose").addEventListener("click",e=>{
+ e.preventDefault();
+ e.stopPropagation();
+ closeSettings();
+});
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape")closeSettings();
+});
+
+$("save").onclick=()=>{
+ persist();
+ closeSettings();
+ message("Settings saved in this browser.");
+
+ if($("apikey").value.trim())quote();
+
+ calc();
+};
+
+$("clear").onclick=()=>{
+ $("apikey").value="";
+ persist();
+ $("apiStatus").textContent="PRICE FEED NOT CONNECTED";
+ message("API key cleared.");
+};
+
+$("apikey").onchange=persist;
+
+$("copy").onclick=async()=>{
+ let t=$("lot").textContent.replace("LOT","").trim();
+
+ if(!t||t.startsWith("—"))return;
+
+ try{
+  await navigator.clipboard.writeText(t);
+  message("Lot size copied.");
+ }catch(e){
+  message("Clipboard unavailable. Copy the lot size manually.",true);
+ }
+};
+
+function applyWidgetScale(){
+ const app=$("app")||document.querySelector(".app");
+ if(!app)return;
+ const available=Math.max(1,document.documentElement.clientWidth-10);
+ const scale=Math.min(3,Math.max(0.5,available/560));
+ app.style.zoom=String(scale);
+}
+
+applyWidgetScale();
+if(typeof ResizeObserver!=="undefined"){
+ const widgetObserver=new ResizeObserver(applyWidgetScale);
+ widgetObserver.observe(document.documentElement);
+}
+window.addEventListener("resize",applyWidgetScale);
+
+function init(){
+
+ $("balance").value=S.balance||10000;
+ $("apikey").value=S.apikey||"";
+ $("commission").value=S.commission||"";
+ $("contract").value=S.contract||"";
+ $("step").value=S.step||".01";
+
+ $("firmname").textContent=firm||"Select prop firm";
+ $("assetname").textContent=asset;
+
+ $("customrisk").value=[.5,1,2,3].includes(risk)?"":risk;
+
+ document.querySelectorAll("[data-risk]").forEach(b=>
+  b.classList.toggle(
+   "active",
+   Number(b.dataset.risk)===risk&&$("customrisk").value===""
+  )
+ );
+
+ renderF();
+ renderA();
+
+ if($("apikey").value){
+  quote();
+
+  setInterval(()=>{
+   if(document.visibilityState==="visible")quote();
+  },300000);
+ }
+
+ calc();
+}
+
+init();
+</script>
+</body>
+</html>
